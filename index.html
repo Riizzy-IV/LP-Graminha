@@ -18,7 +18,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://use.typekit.net/txp2snz.css">
-  <link rel="stylesheet" href="css/main.css?v=139">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/pannellum/2.5.6/pannellum.css">
+  <link rel="stylesheet" href="css/main.css?v=141">
 </head>
 <body>
   <!-- Google Tag Manager (noscript) -->
@@ -39,6 +40,7 @@
           <li><a href="#sobre">Sobre</a></li>
           <li><a href="#galeria">Galeria</a></li>
           <li><a href="#plantas">Plantas</a></li>
+          <li><a href="#vista-360">Vista 360°</a></li>
           <li><a href="#localizacao">Localização</a></li>
         </ul>
         <a href="https://wa.me/551926602525" target="_blank" rel="noopener" class="btn btn--primary main-nav__cta">
@@ -887,6 +889,56 @@
     </div>
   </section>
 
+  <section class="vista360" id="vista-360" aria-label="Vistas 360° por andar">
+    <div class="vista360__pano" id="vista360Pano">
+      <div class="vista360__camada"></div>
+      <div class="vista360__camada"></div>
+    </div>
+
+    <div class="vista360__rotulo">
+      <p class="vista360__eyebrow">Vistas 360°</p>
+      <h2 class="vista360__andar" id="vista360Andar">Térreo</h2>
+      <p class="vista360__dica">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l-3 3 3 3M19 9l3 3-3 3M2 12h20"/></svg>
+        Arraste para explorar a vista deste andar
+      </p>
+    </div>
+
+    <nav class="vista360__rail" aria-label="Escolher andar">
+      <span class="vista360__rail-titulo">Andares</span>
+      <div class="vista360__andares" id="vista360Andares">
+        <button type="button" data-src="assets/360/andar-10.jpg" data-label="10º andar">10º</button>
+        <button type="button" data-src="assets/360/andar-09.jpg" data-label="9º andar">9º</button>
+        <button type="button" data-src="assets/360/andar-08.jpg" data-label="8º andar">8º</button>
+        <button type="button" data-src="assets/360/andar-07.jpg" data-label="7º andar">7º</button>
+        <button type="button" data-src="assets/360/andar-06.jpg" data-label="6º andar">6º</button>
+        <button type="button" data-src="assets/360/andar-05.jpg" data-label="5º andar">5º</button>
+        <button type="button" data-src="assets/360/andar-04.jpg" data-label="4º andar">4º</button>
+        <button type="button" data-src="assets/360/andar-03.jpg" data-label="3º andar">3º</button>
+        <button type="button" data-src="assets/360/andar-02.jpg" data-label="2º andar">2º</button>
+        <button type="button" data-src="assets/360/andar-01.jpg" data-label="1º andar">1º</button>
+        <button type="button" data-src="assets/360/andar-00.jpg" data-label="Térreo" class="is-active">Térreo</button>
+      </div>
+    </nav>
+
+    <div class="vista360__controles">
+      <button type="button" data-acao="menos" aria-label="Afastar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      <button type="button" data-acao="mais" aria-label="Aproximar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button type="button" data-acao="centro" aria-label="Centralizar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg></button>
+      <button type="button" data-acao="giro" aria-label="Pausar rotação">
+        <svg class="vista360__ic-pause" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg>
+        <svg class="vista360__ic-play" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg>
+      </button>
+    </div>
+
+    <div class="vista360__loading" id="vista360Loading">
+      <span class="vista360__spinner"></span>
+      <p>Carregando sua vista</p>
+    </div>
+
+    <p class="vista360__legal">Vista aproximada de cada andar. Imagens ilustrativas, podem variar conforme a unidade, o pavimento e futuras alterações no entorno.</p>
+  </section>
+
   <section class="localizacao" id="localizacao">
     <div class="localizacao__aerial">
       <img src="assets/img/localizacao-mapa.jpg" alt="Mapa aéreo com pontos de interesse próximos ao Bella Vida Graminha">
@@ -1277,6 +1329,7 @@
     </button>
   </div>
 
-  <script src="js/main.js?v=17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pannellum/2.5.6/pannellum.js"></script>
+  <script src="js/main.js?v=19"></script>
 </body>
 </html>

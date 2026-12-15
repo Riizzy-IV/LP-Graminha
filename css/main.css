@@ -2737,3 +2737,289 @@ button {
     height: 28px;
   }
 }
+/* ==================== VISTA 360 ==================== */
+.vista360 {
+  position: relative;
+  height: min(88vh, 860px);
+  min-height: 520px;
+  background-color: var(--color-green-dark);
+  overflow: hidden;
+}
+
+.vista360__pano {
+  position: absolute;
+  inset: 0;
+}
+
+/* duas camadas: o próximo andar carrega por baixo e entra com fade */
+.vista360__camada {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+  pointer-events: none;
+}
+
+.vista360__camada.is-visivel {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.vista360__camada .pnlm-container {
+  background: var(--color-green-dark);
+}
+
+.vista360__camada .pnlm-load-box,
+.vista360__camada .pnlm-about-msg {
+  display: none !important;
+}
+
+/* andar atual (inferior esquerdo) */
+.vista360__rotulo {
+  position: absolute;
+  left: 44px;
+  bottom: 44px;
+  z-index: 5;
+  pointer-events: none;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55);
+}
+
+.vista360__eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--color-green-light);
+}
+
+.vista360__andar {
+  margin-top: 6px;
+  font-size: 52px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--color-white);
+}
+
+.vista360__andar.is-entrando {
+  animation: vista360Entra 0.5s ease-out;
+}
+
+@keyframes vista360Entra {
+  from { transform: translateY(10px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+.vista360__dica {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.vista360__dica svg {
+  color: var(--color-green-light);
+}
+
+/* régua de andares (direita) */
+.vista360__rail {
+  position: absolute;
+  right: 28px;
+  top: 40px;
+  bottom: 110px;
+  z-index: 5;
+  width: 92px;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 8px 8px;
+  border-radius: 14px;
+  background: rgba(27, 84, 44, 0.82);
+  backdrop-filter: blur(8px);
+}
+
+.vista360__rail-titulo {
+  text-align: center;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2.4px;
+  text-transform: uppercase;
+  color: var(--color-green-light);
+}
+
+.vista360__andares {
+  flex: 1;
+  min-height: 0;
+  margin-top: 10px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 3px;
+  scrollbar-width: none;
+}
+
+.vista360__andares::-webkit-scrollbar {
+  display: none;
+}
+
+.vista360__andares button {
+  flex: none;
+  padding: 8px 0;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: rgba(255, 255, 255, 0.7);
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.vista360__andares button:hover {
+  color: var(--color-white);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.vista360__andares button.is-active,
+.vista360__andares button.is-active:hover {
+  background: var(--color-green-light);
+  color: var(--color-green-dark);
+}
+
+/* controles */
+.vista360__controles {
+  position: absolute;
+  left: 44px;
+  top: 40px;
+  z-index: 5;
+  display: flex;
+  gap: 4px;
+}
+
+.vista360__controles button {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: rgba(27, 84, 44, 0.82);
+  backdrop-filter: blur(8px);
+  color: var(--color-white);
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.vista360__controles button:hover {
+  background: var(--color-green-light);
+  color: var(--color-green-dark);
+}
+
+.vista360__ic-play,
+.vista360.is-pausado .vista360__ic-pause {
+  display: none;
+}
+
+.vista360.is-pausado .vista360__ic-play {
+  display: block;
+}
+
+/* carregando */
+.vista360__loading {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  background: var(--color-green-dark);
+  transition: opacity 0.5s ease;
+}
+
+.vista360__loading.is-oculto {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.vista360__loading p {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.vista360__spinner {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid rgba(153, 188, 60, 0.25);
+  border-top-color: var(--color-green-light);
+  animation: vista360Gira 0.9s linear infinite;
+}
+
+@keyframes vista360Gira {
+  to { transform: rotate(360deg); }
+}
+
+.vista360__legal {
+  position: absolute;
+  left: 44px;
+  bottom: 16px;
+  z-index: 5;
+  max-width: 60%;
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.75);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+
+@media (max-width: 768px) {
+  .vista360 {
+    height: 80vh;
+    min-height: 480px;
+  }
+
+  .vista360__rotulo {
+    left: 16px;
+    bottom: 76px;
+    max-width: calc(100% - 100px);
+  }
+
+  .vista360__andar {
+    font-size: 32px;
+  }
+
+  .vista360__dica {
+    font-size: 12px;
+  }
+
+  .vista360__rail {
+    right: 10px;
+    top: 16px;
+    bottom: 70px;
+    width: 64px;
+  }
+
+  .vista360__andares button {
+    font-size: 11px;
+    letter-spacing: 0.3px;
+  }
+
+  .vista360__controles {
+    left: 16px;
+    top: auto;
+    bottom: 16px;
+  }
+
+  .vista360__controles button {
+    width: 40px;
+    height: 40px;
+  }
+
+  .vista360__legal {
+    display: none;
+  }
+}

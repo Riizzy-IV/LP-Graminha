@@ -387,3 +387,158 @@
     if (event.key === 'ArrowRight') step(1);
   });
 })();
+
+/* ==================== VISTA 360 ==================== */
+(function () {
+  const section = document.getElementById('vista-360');
+  if (!section || typeof pannellum === 'undefined') return;
+
+  const camadas = Array.from(section.querySelectorAll('.vista360__camada'));
+  const botoes = Array.from(section.querySelectorAll('#vista360Andares button'));
+  const nomeEl = document.getElementById('vista360Andar');
+  const loadingEl = document.getElementById('vista360Loading');
+  const railEl = document.getElementById('vista360Andares');
+  const pano = document.getElementById('vista360Pano');
+
+  const HFOV = window.innerWidth <= 768 ? 70 : 100;
+  const GIRO = 0.65; // graus por segundo
+  let viewer = null;
+  let ativa = 0;
+  let ocupado = false;
+  let atual = null;
+  let desejado = null;
+  let girando = true;
+  let giroTimer = null;
+
+  const pararGiro = () => {
+    clearTimeout(giroTimer);
+    try { viewer && viewer.stopAutoRotate(); } catch (e) { /* sem viewer */ }
+  };
+
+  const girarDepois = (ms) => {
+    clearTimeout(giroTimer);
+    giroTimer = setTimeout(() => {
+      if (girando && viewer && !ocupado) {
+        try { viewer.startAutoRotate(GIRO); } catch (e) { /* sem viewer */ }
+      }
+    }, ms || 0);
+  };
+
+  function marcar(btn) {
+    botoes.forEach((b) => b.classList.toggle('is-active', b === btn));
+    nomeEl.textContent = btn.dataset.label;
+    nomeEl.classList.remove('is-entrando');
+    void nomeEl.offsetWidth;
+    nomeEl.classList.add('is-entrando');
+    const top = btn.offsetTop - (railEl.clientHeight - btn.offsetHeight) / 2;
+    railEl.scrollTo({ top: top, behavior: 'smooth' });
+  }
+
+  function carregar(btn) {
+    ocupado = true;
+    pararGiro();
+
+    const antigo = viewer;
+    const idx = antigo ? 1 - ativa : 0;
+    const alvo = camadas[idx];
+    const yaw = antigo ? antigo.getYaw() : 0;
+    const pitch = antigo ? antigo.getPitch() : 0;
+    const hfov = antigo ? antigo.getHfov() : HFOV;
+    alvo.classList.remove('is-visivel');
+    alvo.replaceChildren();
+
+    let pronto = false;
+    const novo = pannellum.viewer(alvo, {
+      type: 'equirectangular',
+      panorama: btn.dataset.src,
+      autoLoad: true,
+      showControls: false,
+      compass: false,
+      mouseZoom: false,
+      draggable: true,
+      yaw: yaw,
+      pitch: pitch,
+      hfov: hfov,
+      minHfov: 35,
+      maxHfov: 115,
+      friction: 0.18,
+    });
+
+    const terminar = (ok) => {
+      if (pronto) return;
+      pronto = true;
+      ocupado = false;
+      if (ok) {
+        viewer = novo;
+        ativa = idx;
+        atual = btn;
+        alvo.classList.add('is-visivel');
+        camadas[1 - idx].classList.remove('is-visivel');
+        loadingEl.classList.add('is-oculto');
+        marcar(btn);
+        setTimeout(() => {
+          if (viewer === novo) {
+            try { antigo && antigo.destroy(); } catch (e) { /* já destruído */ }
+            camadas[1 - idx].replaceChildren();
+          }
+        }, 900);
+        girarDepois(400);
+      } else {
+        try { novo.destroy(); } catch (e) { /* já destruído */ }
+        loadingEl.classList.add('is-oculto');
+      }
+      // se escolheram outro andar enquanto carregava, segue para ele
+      if (ok && desejado && desejado !== btn) setTimeout(() => carregar(desejado), 50);
+    };
+
+    novo.on('load', () => terminar(true));
+    novo.on('error', () => terminar(false));
+    setTimeout(() => terminar(false), 30000);
+  }
+
+  botoes.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      desejado = btn;
+      if (ocupado || btn === atual) return;
+      carregar(btn);
+    });
+  });
+
+  pano.addEventListener('pointerdown', pararGiro);
+  pano.addEventListener('pointerup', () => girarDepois(2500));
+  pano.addEventListener('pointercancel', () => girarDepois(2500));
+
+  section.querySelector('.vista360__controles').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b || !viewer) return;
+    const acao = b.dataset.acao;
+    if (acao === 'mais' || acao === 'menos') {
+      const d = acao === 'mais' ? -12 : 12;
+      viewer.setHfov(Math.max(35, Math.min(115, viewer.getHfov() + d)), 300);
+    } else if (acao === 'centro') {
+      pararGiro();
+      viewer.setYaw(0, 500); viewer.setPitch(0, 500); viewer.setHfov(HFOV, 500);
+      girarDepois(700);
+    } else if (acao === 'giro') {
+      girando = !girando;
+      section.classList.toggle('is-pausado', !girando);
+      b.setAttribute('aria-label', girando ? 'Pausar rotação' : 'Ativar rotação');
+      if (girando) girarDepois(0); else pararGiro();
+    }
+  });
+
+  const iniciar = () => {
+    const inicial = botoes.find((b) => b.classList.contains('is-active')) || botoes[botoes.length - 1];
+    desejado = inicial;
+    carregar(inicial);
+  };
+
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) { io.disconnect(); iniciar(); }
+    }, { rootMargin: '300px 0px' });
+    io.observe(section);
+  } else {
+    iniciar();
+  }
+})();
