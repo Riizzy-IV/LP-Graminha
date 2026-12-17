@@ -418,7 +418,7 @@
   const girarDepois = (ms) => {
     clearTimeout(giroTimer);
     giroTimer = setTimeout(() => {
-      if (girando && viewer && !ocupado) {
+      if (girando && viewer && !ocupado && !(atual && atual.dataset.yaw)) {
         try { viewer.startAutoRotate(GIRO); } catch (e) { /* sem viewer */ }
       }
     }, ms || 0);
@@ -441,8 +441,10 @@
     const antigo = viewer;
     const idx = antigo ? 1 - ativa : 0;
     const alvo = camadas[idx];
-    const yaw = antigo ? antigo.getYaw() : 0;
-    const pitch = antigo ? antigo.getPitch() : 0;
+    // andares com data-yaw abrem sempre apontados para o horizonte definido
+    const fixo = btn.dataset.yaw !== undefined;
+    const yaw = fixo ? parseFloat(btn.dataset.yaw) : (antigo ? antigo.getYaw() : 0);
+    const pitch = fixo ? -12 : (antigo ? antigo.getPitch() : 0);
     const hfov = antigo ? antigo.getHfov() : HFOV;
     alvo.classList.remove('is-visivel');
     alvo.replaceChildren();
@@ -462,13 +464,14 @@
       autoLoad: true,
       showControls: false,
       compass: false,
-      mouseZoom: true,
-      draggable: true,
+      mouseZoom: !fixo,
+      draggable: !fixo,
+      disableKeyboardCtrl: fixo,
       yaw: yaw,
       pitch: pitch,
-      hfov: hfov,
-      minHfov: 30,
-      maxHfov: 125,
+      hfov: fixo ? HFOV : hfov,
+      minHfov: fixo ? HFOV : 30,
+      maxHfov: fixo ? HFOV : 125,
       friction: 0.12,
     });
 
@@ -480,6 +483,7 @@
         viewer = novo;
         ativa = idx;
         atual = btn;
+        section.classList.toggle('is-travado', btn.dataset.yaw !== undefined);
         alvo.classList.add('is-visivel');
         camadas[1 - idx].classList.remove('is-visivel');
         loadingEl.classList.add('is-oculto');
@@ -531,7 +535,7 @@
       viewer.setHfov(Math.max(30, Math.min(125, viewer.getHfov() + d)), 300);
     } else if (acao === 'centro') {
       pararGiro();
-      viewer.setYaw(0, 500); viewer.setPitch(0, 500); viewer.setHfov(HFOV, 500);
+      viewer.setYaw(atual && atual.dataset.yaw ? parseFloat(atual.dataset.yaw) : 0, 500); viewer.setPitch(atual && atual.dataset.yaw ? -12 : 0, 500); viewer.setHfov(HFOV, 500);
       girarDepois(700);
     } else if (acao === 'giro') {
       girando = !girando;

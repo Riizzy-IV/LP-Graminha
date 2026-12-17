@@ -3024,3 +3024,13 @@ button {
     display: none;
   }
 }
+
+/* andares travados (Térreo ao 4º): imagem fixa, sem controles */
+.vista360.is-travado .vista360__controles,
+.vista360.is-travado .vista360__dica {
+  display: none;
+}
+
+.vista360.is-travado .vista360__pano {
+  cursor: default;
+}
