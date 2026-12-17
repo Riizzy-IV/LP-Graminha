@@ -2749,6 +2749,7 @@ button {
 .vista360__pano {
   position: absolute;
   inset: 0;
+  cursor: grab;
 }
 
 /* duas camadas: o próximo andar carrega por baixo e entra com fade */

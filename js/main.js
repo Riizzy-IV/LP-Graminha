@@ -449,19 +449,27 @@
 
     let pronto = false;
     const novo = pannellum.viewer(alvo, {
-      type: 'equirectangular',
-      panorama: btn.dataset.src,
+      type: 'multires',
+      multiRes: {
+        basePath: btn.dataset.src,
+        path: '/%l/%s%y_%x',
+        extension: 'jpg?v=2',
+        tileResolution: 512,
+        maxLevel: 3,
+        cubeResolution: 2048,
+      },
+      preview: btn.dataset.src + '/preview.jpg?v=2',
       autoLoad: true,
       showControls: false,
       compass: false,
-      mouseZoom: false,
+      mouseZoom: true,
       draggable: true,
       yaw: yaw,
       pitch: pitch,
       hfov: hfov,
-      minHfov: 35,
-      maxHfov: 115,
-      friction: 0.18,
+      minHfov: 30,
+      maxHfov: 125,
+      friction: 0.12,
     });
 
     const terminar = (ok) => {
@@ -492,6 +500,11 @@
     };
 
     novo.on('load', () => terminar(true));
+    // em multires o 'load' pode disparar antes do listener: confere o estado
+    const checa = setInterval(() => {
+      if (pronto) { clearInterval(checa); return; }
+      try { if (novo.isLoaded()) { clearInterval(checa); terminar(true); } } catch (e) { /* ainda montando */ }
+    }, 100);
     novo.on('error', () => terminar(false));
     setTimeout(() => terminar(false), 30000);
   }
@@ -507,6 +520,7 @@
   pano.addEventListener('pointerdown', pararGiro);
   pano.addEventListener('pointerup', () => girarDepois(2500));
   pano.addEventListener('pointercancel', () => girarDepois(2500));
+  pano.addEventListener('wheel', () => { pararGiro(); girarDepois(2500); }, { passive: true });
 
   section.querySelector('.vista360__controles').addEventListener('click', (e) => {
     const b = e.target.closest('button');
@@ -514,7 +528,7 @@
     const acao = b.dataset.acao;
     if (acao === 'mais' || acao === 'menos') {
       const d = acao === 'mais' ? -12 : 12;
-      viewer.setHfov(Math.max(35, Math.min(115, viewer.getHfov() + d)), 300);
+      viewer.setHfov(Math.max(30, Math.min(125, viewer.getHfov() + d)), 300);
     } else if (acao === 'centro') {
       pararGiro();
       viewer.setYaw(0, 500); viewer.setPitch(0, 500); viewer.setHfov(HFOV, 500);
